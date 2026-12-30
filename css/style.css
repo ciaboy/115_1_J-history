@@ -1334,3 +1334,55 @@ button:focus-visible, input:focus-visible {
     animation: none !important;
   }
 }
+
+/* Layered 80 × 64 pixel sprites */
+#boss-svg-wrap .pixel-boss {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  overflow: visible;
+  filter: drop-shadow(0 4px 0 rgba(22, 18, 26, .55));
+}
+#boss-svg-wrap .pixel-cloak,
+#boss-svg-wrap .pixel-torso,
+#boss-svg-wrap .pixel-head,
+#boss-svg-wrap .pixel-weapon {
+  transform-box: view-box;
+  transform-origin: 50% 70%;
+}
+#boss-svg-wrap .pixel-cloak { animation: pixelCloak 2.7s steps(3, end) infinite; }
+#boss-svg-wrap .pixel-torso { animation: pixelBreath 3.2s steps(2, end) infinite; }
+#boss-svg-wrap .pixel-head { animation: pixelBreath 3.2s steps(2, end) infinite; }
+#boss-svg-wrap .pixel-weapon { animation: pixelWeapon 2.3s steps(3, end) infinite; }
+#boss-svg-wrap .pixel-boss[data-phase="3"] {
+  filter: sepia(.25) saturate(1.5) drop-shadow(0 0 6px #a82c23);
+}
+#boss-svg-wrap .pixel-boss[data-phase="3"] .pixel-torso,
+#boss-svg-wrap .pixel-boss[data-phase="3"] .pixel-head,
+#boss-svg-wrap .pixel-boss[data-phase="3"] .pixel-weapon {
+  animation-duration: .48s;
+}
+#boss-svg-wrap .pixel-boss[data-phase="2"] .pixel-seal {
+  animation: pixelSeal 2s steps(2, end) infinite;
+}
+@keyframes pixelCloak {
+  0%, 100% { transform: translate(0,0); }
+  50% { transform: translate(-1px,1px); }
+}
+@keyframes pixelBreath {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1px); }
+}
+@keyframes pixelWeapon {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+@keyframes pixelSeal {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .72; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #boss-svg-wrap .pixel-cloak, #boss-svg-wrap .pixel-torso,
+  #boss-svg-wrap .pixel-head, #boss-svg-wrap .pixel-weapon,
+  #boss-svg-wrap .pixel-seal { animation: none !important; }
+}
