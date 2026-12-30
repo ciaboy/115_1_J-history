@@ -151,8 +151,8 @@
 
     // Confirm button
     document.getElementById("btn-setup-confirm").onclick = () => {
-      save.profile.cls = document.getElementById("inp-cls").value.trim() || "701班";
-      save.profile.seat = document.getElementById("inp-seat").value.trim() || "01號";
+      save.profile.cls = document.getElementById("inp-cls").value.trim();
+      save.profile.seat = document.getElementById("inp-seat").value.trim();
       save.profile.name = document.getElementById("inp-name").value.trim() || "時空旅人";
       save.registered = true;
       writeSave();
@@ -207,7 +207,7 @@
     AVA.drawAvatar(miniCanvas, save.avatar, "normal");
 
     document.getElementById("map-player-name").textContent =
-      `${save.profile.cls} ${save.profile.seat} ${save.profile.name}`;
+      [save.profile.cls, save.profile.seat, save.profile.name].filter(Boolean).join(" ");
 
     const ult = CFG.ULTIMATES.find(u => u.id === save.equippedUlt) || CFG.ULTIMATES[0];
     document.getElementById("map-player-sub").textContent =
@@ -800,7 +800,7 @@
     // Populate Report Card
     AVA.drawAvatar(document.getElementById("res-avatar-canvas"), save.avatar, "attack");
     document.getElementById("res-stage-name").textContent = battle.isBootcamp ? "錯題特訓營" : battle.stage.name;
-    document.getElementById("res-player-id").textContent = `${save.profile.cls} ${save.profile.seat} ${save.profile.name}`;
+    document.getElementById("res-player-id").textContent = [save.profile.cls, save.profile.seat, save.profile.name].filter(Boolean).join(" ");
     document.getElementById("res-stars").textContent = "⭐".repeat(stars) + "☆".repeat(3 - stars);
     document.getElementById("res-title").textContent = `【${battle.isBootcamp ? "盲點剋星" : battle.stage.titleReward}】`;
     document.getElementById("res-acc").textContent = `${acc}%（${battle.correctCount}/${battle.totalAnswered}）`;
