@@ -2,16 +2,16 @@
    福爾摩沙風雲繪卷 — 浮世繪和紙卷軸樣式表 (RWD Mobile-First)
    ========================================================= */
 :root {
-  --paper-bg: #f4ebd9;
+  --paper-bg: #EFE7D6;
   --paper-card: #fbf6eb;
   --paper-dark: #e6d7bb;
-  --ink: #1e1c18;
+  --ink: #161412;
   --ink-muted: #5a5346;
-  --indigo: #1d3557;
+  --indigo: #1B365D;
   --indigo-light: #2b4c7e;
-  --vermilion: #b5332a;
+  --vermilion: #B83227;
   --vermilion-dark: #8a2019;
-  --gold: #c6922c;
+  --gold: #C89B3C;
   --gold-light: #f1cf7a;
   --pine: #2b593f;
   --border-ink: #3a3226;
@@ -218,7 +218,7 @@ html, body {
 
 .btn-gold {
   background: var(--gold);
-  color: #1e1c18;
+  color: #161412;
   border-color: var(--ink);
 }
 
@@ -520,7 +520,7 @@ button:focus-visible, input:focus-visible {
 
 .stage-card.final-exam {
   border: 2.5px solid var(--gold);
-  background: linear-gradient(135deg, #1d3557 0%, #2a1d35 100%);
+  background: linear-gradient(135deg, #1B365D 0%, #2a1d35 100%);
   color: #fffdf8;
 }
 
@@ -776,7 +776,7 @@ button:focus-visible, input:focus-visible {
 .cutin-strip {
   width: 100%;
   max-width: 540px;
-  background: linear-gradient(90deg, #111827 0%, #8a2019 35%, #c6922c 100%);
+  background: linear-gradient(90deg, #111827 0%, #8a2019 35%, #C89B3C 100%);
   border-top: 4px solid var(--gold-light);
   border-bottom: 4px solid var(--gold-light);
   padding: 14px 18px;
@@ -792,7 +792,7 @@ button:focus-visible, input:focus-visible {
   font-size: 1.35rem;
   font-weight: 900;
   letter-spacing: 2px;
-  text-shadow: 2px 2px 0 #1e1c18;
+  text-shadow: 2px 2px 0 #161412;
 }
 
 .cutin-sub {
@@ -812,7 +812,7 @@ button:focus-visible, input:focus-visible {
   font-weight: 900;
   font-size: 1.75rem;
   color: #ffe066;
-  text-shadow: 2px 2px 0 #8a2019, -1px -1px 0 #1e1c18;
+  text-shadow: 2px 2px 0 #8a2019, -1px -1px 0 #161412;
   pointer-events: none;
   animation: floatUp 0.85s ease-out forwards;
 }
@@ -1195,4 +1195,142 @@ button:focus-visible, input:focus-visible {
 .codex-card.locked {
   opacity: 0.45;
   text-align: center;
+}
+
+/* 錦繪版畫：和紙、青海波與金箔框 */
+#app-shell {
+  background-color: #EFE7D6;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.065' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at top, #fff9ec 0%, transparent 70%);
+}
+.scroll-header, .profile-bar, .chapter-divider {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'%3E%3Cg fill='none' stroke='%231B365D' stroke-width='1' opacity='.13'%3E%3Cpath d='M-24 24a24 24 0 0 1 48 0 M-18 24a18 18 0 0 1 36 0 M-12 24a12 12 0 0 1 24 0 M0 12a24 24 0 0 1 48 0 M6 12a18 18 0 0 1 36 0 M12 12a12 12 0 0 1 24 0 M24 24a24 24 0 0 1 48 0 M30 24a18 18 0 0 1 36 0 M36 24a12 12 0 0 1 24 0'/%3E%3C/g%3E%3C/svg%3E");
+}
+.scroll-header { padding-top: 6px; }
+.profile-bar {
+  background-color: #1B365D;
+  background-blend-mode: screen;
+}
+.chapter-divider { padding: 3px 5px; }
+.chapter-divider::after { background: linear-gradient(90deg, var(--vermilion), var(--gold), transparent); }
+
+.ukiyo-card, .report-card {
+  position: relative;
+  border: 2px solid #161412;
+  border-radius: 5px;
+  background-color: #fbf5e8;
+  background-image: linear-gradient(135deg, rgba(200,155,60,.08), transparent 38%);
+  box-shadow: 3px 4px 0 rgba(22,20,18,.19);
+}
+.ukiyo-card::before, .report-card::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(22,20,18,.48);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.ukiyo-card::after, .report-card::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  pointer-events: none;
+  background:
+    linear-gradient(135deg, #C89B3C 0 2px, transparent 2px) top left,
+    linear-gradient(225deg, #C89B3C 0 2px, transparent 2px) top right,
+    linear-gradient(45deg, #C89B3C 0 2px, transparent 2px) bottom left,
+    linear-gradient(315deg, #C89B3C 0 2px, transparent 2px) bottom right;
+  background-size: 15px 15px;
+  background-repeat: no-repeat;
+}
+.btn, .opt-btn, .stage-card {
+  box-shadow: 0 3px 0 #161412, 2px 4px 0 rgba(22,20,18,.18);
+  transition: transform .12s ease, box-shadow .12s ease, background-color .15s ease;
+}
+.btn:active:not(:disabled), .opt-btn:active:not(:disabled), .stage-card:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #161412;
+}
+.btn:focus-visible, .opt-btn:focus-visible, .stage-card:focus-visible {
+  outline: 3px solid #B83227;
+  outline-offset: 3px;
+}
+
+.battle-arena {
+  min-height: 300px;
+  border: 3px double #C89B3C;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #101b35 0%, #263e61 47%, #44677c 76%, #172f4c 100%);
+  box-shadow: inset 0 0 24px rgba(5,12,26,.65), 0 4px 0 #161412;
+}
+.battle-arena:has(.nishiki-boss[data-phase="2"]) {
+  background: linear-gradient(180deg, #281b31 0%, #66342a 45%, #a36a32 74%, #382334 100%);
+}
+.battle-arena:has(.nishiki-boss[data-phase="3"]) {
+  background: linear-gradient(180deg, #30172b 0%, #772924 46%, #b34831 76%, #3a2030 100%);
+}
+.boss-stage-area {
+  height: clamp(170px, 49vw, 220px);
+}
+#boss-svg-wrap {
+  width: min(100%, 360px);
+  height: 100%;
+  filter: drop-shadow(0 5px 5px rgba(0,0,0,.42));
+}
+#boss-svg-wrap .nishiki-boss {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#boss-svg-wrap .boss-body {
+  transform-origin: 50% 66%;
+  animation: bossFloat 3.8s ease-in-out infinite;
+}
+#boss-svg-wrap .boss-halo {
+  transform-origin: 180px 91px;
+}
+#boss-svg-wrap .boss-eye {
+  animation: bossEyePulse 2.8s ease-in-out infinite;
+}
+#boss-svg-wrap .nishiki-boss[data-phase="2"] .boss-halo {
+  animation: bossHalo 18s linear infinite;
+}
+#boss-svg-wrap .nishiki-boss[data-phase="3"] .boss-body {
+  animation: bossRage .38s ease-in-out infinite alternate;
+}
+#boss-svg-wrap .nishiki-boss[data-phase="3"] .boss-halo {
+  animation: bossHalo 9s linear infinite;
+  filter: drop-shadow(0 0 5px #e74830);
+}
+#boss-svg-wrap.boss-hit .nishiki-boss {
+  animation: bossImpact .22s ease-out;
+}
+@keyframes bossFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes bossEyePulse {
+  0%, 100% { opacity: .85; }
+  50% { opacity: 1; }
+}
+@keyframes bossHalo { to { transform: rotate(360deg); } }
+@keyframes bossRage {
+  from { transform: translate(-1px, -2px) rotate(-.35deg); }
+  to { transform: translate(1px, 0) rotate(.35deg); }
+}
+@keyframes bossImpact {
+  0% { filter: brightness(1.7); transform: translateX(4px); }
+  35% { filter: brightness(1.25); transform: translateX(-3px); }
+  100% { filter: none; transform: translateX(0); }
+}
+@media (max-width: 380px) {
+  .battle-arena { min-height: 260px; }
+  .boss-stage-area { height: clamp(150px, 48vw, 180px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #boss-svg-wrap .boss-body, #boss-svg-wrap .boss-eye,
+  #boss-svg-wrap .boss-halo, #boss-svg-wrap.boss-hit .nishiki-boss {
+    animation: none !important;
+  }
 }
