@@ -171,6 +171,11 @@ html, body {
   background: #ffffff;
 }
 
+.form-input::placeholder {
+  color: #858585;
+  opacity: 1;
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;

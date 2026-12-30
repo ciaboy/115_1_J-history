@@ -18,6 +18,11 @@ assert(context.window.GAME_CONFIG.COURSE_CHAPTERS.length > 0);
 assert(html.includes('id="course-subtitle"'));
 assert(html.includes('國中歷史．臺灣史壹之卷'));
 assert(!html.includes('id="setup-role-desc"'));
+for (const id of ['inp-cls', 'inp-seat']) {
+  const input = html.match(new RegExp(`<input[^>]*id="${id}"[^>]*>`))?.[0];
+  assert(input && input.includes('placeholder=') && !/\bvalue=/.test(input), id);
+}
+assert(html.includes('placeholder="例如101班"'));
 const bank = JSON.parse(fs.readFileSync('data/questions.json', 'utf8')).questions;
 assert.equal(new Set(bank.map(q => q.id)).size, bank.length, '題目 ID 重複');
 for (const q of bank) {
