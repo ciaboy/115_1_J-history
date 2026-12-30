@@ -15,6 +15,13 @@ assert.equal(new Set(ids).size, ids.length, 'HTML 有重複 ID');
 const context = { window: {} };
 vm.runInNewContext(fs.readFileSync('js/data_config.js', 'utf8'), context);
 assert(context.window.GAME_CONFIG.COURSE_CHAPTERS.length > 0);
+for (const puzzle of context.window.GAME_CONFIG.TIMELINE_PUZZLES) {
+  assert.equal(new Set(puzzle.items.map(item => item.order)).size, puzzle.items.length);
+  for (const item of puzzle.items) {
+    assert(!/\d{3,4}|[一二三四五六七八九〇零]{4}年/.test(item.text),
+      `時空錯亂護盾不可直接顯示年份：${item.text}`);
+  }
+}
 assert(html.includes('id="course-subtitle"'));
 assert(html.includes('國中歷史．臺灣史壹之卷'));
 assert(!html.includes('id="setup-role-desc"'));
