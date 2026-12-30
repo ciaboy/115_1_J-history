@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>福爾摩沙風雲繪卷｜清帝國農商與社會段考衝刺</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <div class="scroll-roller"></div>
+
+    <!-- ==================== 1. 開場名帖登錄與像素創角 ==================== -->
+    <section id="screen-setup" class="screen active">
+      <header class="scroll-header">
+        <span class="hanko-seal">清帝國臺灣史・段考卷軸</span>
+        <h1 class="scroll-title serif">福爾摩沙風雲繪卷</h1>
+        <p class="scroll-subtitle">第 5 課農商發展 × 第 6 課社會文化（內建 <span id="bank-count-label">374</span> 題實戰題庫）</p>
+      </header>
+
+      <div class="ukiyo-card">
+        <h2 class="ukiyo-card-title"><span>📜 步驟一：填寫名帖（將印於通關戰績卡）</span></h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="inp-cls">班級</label>
+            <input id="inp-cls" class="form-input" type="text" placeholder="例如：703班" maxlength="12" />
+          </div>
+          <div class="form-group">
+            <label for="inp-seat">座號 / 學號</label>
+            <input id="inp-seat" class="form-input" type="text" placeholder="例如：15號" maxlength="12" />
+          </div>
+          <div class="form-group full">
+            <label for="inp-name">姓名 / 稱號</label>
+            <input id="inp-name" class="form-input" type="text" placeholder="請輸入你的姓名" maxlength="16" />
+          </div>
+        </div>
+      </div>
+
+      <div class="ukiyo-card">
+        <h2 class="ukiyo-card-title"><span>🎨 步驟二：打造專屬清代像素主角</span></h2>
+
+        <div class="avatar-preview-box">
+          <div class="avatar-stage-frame">
+            <canvas id="setup-avatar-canvas" class="pixel-canvas" width="96" height="96"></canvas>
+          </div>
+          <div class="avatar-meta">
+            <h3 id="setup-role-name" class="avatar-role-name">拓墾劍士（男）</h3>
+            <p id="setup-role-desc" class="avatar-role-desc">山林腦丁 × 斬鬼熱血少年/少女</p>
+            <div class="gender-toggle">
+              <button type="button" id="btn-gender-male" class="gender-btn active">♂ 男生樣式</button>
+              <button type="button" id="btn-gender-female" class="gender-btn">♀ 女生樣式</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="role-selector" class="role-selector"></div>
+
+        <div class="custom-row">
+          <span class="custom-label">服飾主色</span>
+          <div id="color-chips" class="chip-list"></div>
+        </div>
+        <div class="custom-row">
+          <span class="custom-label">頭飾配件</span>
+          <div id="head-chips" class="chip-list"></div>
+        </div>
+        <div class="custom-row" style="margin-bottom:0;">
+          <span class="custom-label">手持信物</span>
+          <div id="item-chips" class="chip-list"></div>
+        </div>
+      </div>
+
+      <button type="button" id="btn-setup-confirm" class="btn btn-primary btn-block">
+        🔴 蓋印啟程・進入卷軸世界
+      </button>
+    </section>
+
+    <!-- ==================== 2. 世界卷軸地圖 ==================== -->
+    <section id="screen-map" class="screen">
+      <div class="profile-bar">
+        <div class="profile-avatar-mini">
+          <canvas id="map-avatar-canvas" class="pixel-canvas" width="48" height="48"></canvas>
+        </div>
+        <div class="profile-info">
+          <div id="map-player-name" class="profile-name">703班 15號 旅人</div>
+          <div id="map-player-sub" class="profile-sub">裝備奧義：【墨刃一閃】</div>
+        </div>
+        <button type="button" id="btn-mute" class="btn btn-sm" title="開關音效">🔊</button>
+        <button type="button" id="btn-edit-profile" class="btn btn-sm btn-gold">換裝</button>
+      </div>
+
+      <div class="tools-bar">
+        <button type="button" id="btn-open-loadout" class="btn tool-btn"><span>⚔️</span><span>奧義裝備</span></button>
+        <button type="button" id="btn-open-bootcamp" class="btn tool-btn"><span>🔥</span><span>錯題營(<span id="wrong-count-badge">0</span>)</span></button>
+        <button type="button" id="btn-open-notes" class="btn tool-btn"><span>📖</span><span>考前手札</span></button>
+        <button type="button" id="btn-open-codex" class="btn tool-btn"><span>🏛️</span><span>歷史圖鑑</span></button>
+      </div>
+
+      <div class="mode-toggle-bar">
+        <label class="switch-label">
+          <input type="checkbox" id="chk-free-mode" />
+          <span>考前自由刷題模式（解鎖全部 9 關）</span>
+        </label>
+        <span style="font-size:0.74rem;color:var(--vermilion);">每次隨機抽題</span>
+      </div>
+
+      <div id="stage-list"></div>
+    </section>
+
+    <!-- ==================== 3. 浮世繪魔王討伐戰鬥 ==================== -->
+    <section id="screen-battle" class="screen">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <button type="button" id="btn-battle-exit" class="btn btn-sm">← 返回地圖</button>
+        <span id="q-stage-tag" class="hanko-seal">單元：5-1</span>
+      </div>
+
+      <div id="battle-arena" class="battle-arena">
+        <canvas id="battle-bg-canvas"></canvas>
+        <canvas id="battle-vfx-canvas"></canvas>
+
+        <div class="boss-hud">
+          <div class="boss-name-row">
+            <span id="boss-name-label">旱魃土龍</span>
+            <span id="boss-hp-text">100%</span>
+          </div>
+          <div class="hp-bar-wrap">
+            <div id="boss-hp-trail" class="hp-bar-trail"></div>
+            <div id="boss-hp-fill" class="hp-bar-fill"></div>
+          </div>
+        </div>
+
+        <div class="boss-stage-area">
+          <div id="boss-svg-wrap"></div>
+        </div>
+
+        <div class="player-battle-hud">
+          <div class="player-sprite-box">
+            <div id="battle-avatar-wrap">
+              <canvas id="battle-avatar-canvas" class="pixel-canvas" width="50" height="50"></canvas>
+            </div>
+            <div class="player-stats-mini">
+              <div id="battle-player-tag" style="font-weight:700;">旅人</div>
+              <div id="battle-hearts" class="hearts-row">❤️❤️❤️</div>
+              <div class="ult-bar-wrap"><div id="ult-bar-fill" class="ult-bar-fill"></div></div>
+            </div>
+          </div>
+          <div id="combo-badge" class="combo-badge"></div>
+        </div>
+      </div>
+
+      <!-- 護盾破盾小遊戲區 -->
+      <div id="shield-area" style="display:none;"></div>
+
+      <!-- 一般答題區 -->
+      <div id="question-area" class="ukiyo-card">
+        <div class="q-header">
+          <strong id="q-progress" style="color:var(--indigo);">第 1 / 10 題</strong>
+          <span>答對累積奧義氣力！</span>
+        </div>
+        <div id="q-passage" class="q-passage" style="display:none;"></div>
+        <p id="q-text" class="q-text"></p>
+        <div id="options-list" class="options-list"></div>
+
+        <div class="item-bar">
+          <button type="button" id="btn-item-elim" class="btn btn-sm">✂️ 刪去法 (1)</button>
+          <button type="button" id="btn-item-hint" class="btn btn-sm">📖 筆記 (1)</button>
+          <button type="button" id="btn-item-heal" class="btn btn-sm">🍵 回氣 (1)</button>
+        </div>
+
+        <div id="explain-box" class="explain-box" style="display:none;"></div>
+        <div style="margin-top:10px;text-align:right;">
+          <button type="button" id="btn-next-q" class="btn btn-indigo" style="display:none;">下一題 ➔</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 通關戰績卡（老師驗收截圖用） ==================== -->
+    <section id="screen-result" class="screen">
+      <div class="report-card">
+        <div class="report-header">
+          <div>
+            <span class="hanko-seal">討伐成功・戰績證明</span>
+            <h2 id="res-stage-name" class="serif" style="margin:4px 0 0;font-size:1.2rem;color:var(--indigo);">關卡名稱</h2>
+          </div>
+          <div id="res-stars" style="font-size:1.3rem;">⭐⭐⭐</div>
+        </div>
+
+        <div class="report-hero">
+          <div class="avatar-stage-frame" style="width:84px;height:84px;">
+            <canvas id="res-avatar-canvas" class="pixel-canvas" width="76" height="76"></canvas>
+          </div>
+          <div>
+            <div id="res-player-id" style="font-weight:900;font-size:1.05rem;">703班 15號 旅人</div>
+            <div id="res-title" class="serif" style="font-weight:900;color:var(--vermilion);font-size:1rem;margin-top:3px;">【開墾水利先鋒】</div>
+            <div style="font-size:0.76rem;color:var(--ink-muted);margin-top:4px;">請截圖此戰績卡回傳給老師驗收</div>
+          </div>
+        </div>
+
+        <div id="res-badges" class="badge-ribbon"></div>
+
+        <div class="report-stats-grid">
+          <div class="stat-cell">答對率<strong id="res-acc">100%</strong></div>
+          <div class="stat-cell">最高連擊<strong id="res-combo">Combo x10</strong></div>
+          <div class="stat-cell">討伐耗時<strong id="res-time">2分15秒</strong></div>
+          <div class="stat-cell">完成時間<strong id="res-stamp">2026/12/30 20:00</strong></div>
+        </div>
+
+        <div id="res-rewards" class="explain-box" style="display:none;margin-bottom:10px;"></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;">
+        <button type="button" id="btn-res-replay" class="btn btn-gold">🔄 再刷一次（換新題）</button>
+        <button type="button" id="btn-res-map" class="btn btn-primary">🗺️ 返回世界地圖</button>
+      </div>
+    </section>
+
+    <!-- ==================== 奧義 Cut-in 特效覆蓋層 ==================== -->
+    <div id="cutin-overlay">
+      <div class="cutin-strip">
+        <canvas id="cutin-avatar-canvas" class="pixel-canvas" width="72" height="72"></canvas>
+        <div>
+          <div id="cutin-title" class="cutin-title">奧義・八堡奔流斬！</div>
+          <div id="cutin-sub" class="cutin-sub">覺醒連擊爆發！</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 通用彈窗（裝備／手札／圖鑑） ==================== -->
+    <div id="modal-backdrop" class="modal-backdrop">
+      <div class="modal-box">
+        <div class="modal-head">
+          <h3 id="modal-title" class="serif" style="margin:0;color:var(--indigo);">標題</h3>
+          <button type="button" id="btn-modal-close" class="btn btn-sm">✕</button>
+        </div>
+        <div id="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (Modular Architecture) -->
+  <script src="data/questions_fallback.js"></script>
+  <script src="js/data_config.js"></script>
+  <script src="js/avatars.js"></script>
+  <script src="js/bosses.js"></script>
+  <script src="js/vfx.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
