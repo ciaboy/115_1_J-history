@@ -1,0 +1,27 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+for (const file of fs.readdirSync('js').filter(f => f.endsWith('.js'))) {
+  new vm.Script(fs.readFileSync(path.join('js', file), 'utf8'), { filename: file });
+}
+const html = fs.readFileSync('index.html', 'utf8');
+for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
+  const ref = match[1];
+  if (!/^(?:https?:|#)/.test(ref)) assert(fs.existsSync(ref), `缺少檔案 ${ref}`);
+}
+const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+assert.equal(new Set(ids).size, ids.length, 'HTML 有重複 ID');
+const context = { window: {} };
+vm.runInNewContext(fs.readFileSync('js/data_config.js', 'utf8'), context);
+const bank = JSON.parse(fs.readFileSync('data/questions.json', 'utf8')).questions;
+assert.equal(new Set(bank.map(q => q.id)).size, bank.length, '題目 ID 重複');
+for (const q of bank) {
+  assert.equal(q.options.length, 4, q.id);
+  assert(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 4, q.id);
+}
+for (const stage of context.window.GAME_CONFIG.STAGES) {
+  const count = bank.filter(q => stage.pools.includes(q.stage)).length;
+  assert(count >= stage.qCount, `${stage.id} 題數不足`);
+}
+console.log('通過 JS 語法、頁面資源、題目格式與關卡題數檢查。');

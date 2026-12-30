@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>福爾摩沙風雲繪卷｜清帝國農商與社會段考衝刺</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -229,10 +229,10 @@
 
     <!-- ==================== 通用彈窗（裝備／手札／圖鑑） ==================== -->
     <div id="modal-backdrop" class="modal-backdrop">
-      <div class="modal-box">
+      <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div class="modal-head">
           <h3 id="modal-title" class="serif" style="margin:0;color:var(--indigo);">標題</h3>
-          <button type="button" id="btn-modal-close" class="btn btn-sm">✕</button>
+          <button type="button" id="btn-modal-close" class="btn btn-sm" aria-label="關閉視窗">✕</button>
         </div>
         <div id="modal-body"></div>
       </div>

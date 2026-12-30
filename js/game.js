@@ -239,22 +239,24 @@
       const rec = save.cleared[st.id];
       const stars = rec ? "⭐".repeat(rec.stars) + "☆".repeat(3 - rec.stars) : "☆☆☆";
 
-      const card = document.createElement("div");
+      const card = document.createElement("button");
+      card.type = "button";
+      card.disabled = !unlocked;
       card.className = "stage-card"
         + (st.isSummary ? " boss-summary" : "")
         + (st.isFinal ? " final-exam" : "")
         + (!unlocked ? " locked" : "");
 
       card.innerHTML = `
-        <div class="stage-badge">${st.code}</div>
-        <div class="stage-body">
-          <div class="stage-name">${unlocked ? "" : "🔒 "}${st.name}</div>
-          <div class="stage-desc">魔王：${st.bossName}｜${st.desc}</div>
-        </div>
-        <div class="stage-meta">
+        <span class="stage-badge">${st.code}</span>
+        <span class="stage-body">
+          <span class="stage-name">${unlocked ? "" : "🔒 "}${st.name}</span>
+          <span class="stage-desc">魔王：${st.bossName}｜${st.desc}</span>
+        </span>
+        <span class="stage-meta">
           <span class="q-count-pill">${st.qCount} 題</span>
           <span style="font-size:0.82rem;">${stars}</span>
-        </div>
+        </span>
       `;
 
       if (unlocked) {
@@ -276,16 +278,25 @@
 
   function prepareQuestion(rawQ) {
     // Shuffle options and remap answer index
-    const indexed = rawQ.options.map((text, idx) => ({ text, isCorrect: idx === rawQ.answer }));
+    const indexed = rawQ.options.map((text, idx) => ({ text, originalIndex: idx }));
     const mixed = shuffle(indexed);
+    // Replace all parenthesized option labels in one pass, including distractors.
+    const letters = "ABCD";
+    const explain = (rawQ.explain || "請複習課本對應重點。").replace(
+      /([（(])([A-D])([）)])/g,
+      (match, left, letter, right) => {
+        const index = mixed.findIndex(option => option.originalIndex === letters.indexOf(letter));
+        return index < 0 ? match : left + letters[index] + right;
+      }
+    );
     return {
       id: rawQ.id,
       stage: rawQ.stage,
       passage: rawQ.passage || "",
       question: rawQ.question,
       options: mixed.map(m => m.text),
-      answer: mixed.findIndex(m => m.isCorrect),
-      explain: rawQ.explain || "請複習課本對應重點。"
+      answer: mixed.findIndex(m => m.originalIndex === rawQ.answer),
+      explain
     };
   }
 
@@ -511,9 +522,7 @@
         battle.bossHp = Math.max(0, battle.bossHp - stepHp);
       }
 
-      // Visual Damage Number
-      const baseDmg = 800 + battle.combo * 240;
-      const finalDmg = Math.round(baseDmg * (hasEquip("comboDmg") ? 1.25 : 1));
+      const damageText = battle.revengeMode ? "復仇答對！" : `−${Number(stepHp.toFixed(1))}% HP`;
       const ultReady = battle.ultGauge >= 100;
       const ultObj = CFG.ULTIMATES.find(u => u.id === save.equippedUlt) || CFG.ULTIMATES[0];
 
@@ -535,11 +544,11 @@
         VFX.playSFX("ult");
         triggerCutIn(ultObj);
         VFX.playAttackVFX(document.getElementById("battle-vfx-canvas"), ultObj.style, ultObj.color);
-        spawnFloatingDmg(`${finalDmg * 2} 奧義！`);
+        spawnFloatingDmg(`奧義！${damageText}`);
       } else {
         VFX.playSFX("hit");
         VFX.playAttackVFX(document.getElementById("battle-vfx-canvas"), "slash", "#f1cf7a");
-        spawnFloatingDmg(`-${finalDmg}`);
+        spawnFloatingDmg(damageText);
       }
 
       expBox.className = "explain-box";
@@ -605,10 +614,9 @@
     // End of main questions -> check Revenge Round (skip in bootcamp)
     if (!battle.revengeMode && !battle.isBootcamp && battle.missedThisRun.length > 0) {
       battle.revengeMode = true;
-      battle.revengeQueue = battle.missedThisRun.map(q => prepareQuestion({
-        id: q.id, stage: q.stage, passage: q.passage,
-        question: q.question, options: q.options, answer: q.answer, explain: q.explain
-      }));
+      // Start from the bank so labels are remapped only once per shuffle.
+      const bankById = new Map(ALL_QUESTIONS.map(q => [q.id, q]));
+      battle.revengeQueue = battle.missedThisRun.map(q => prepareQuestion(bankById.get(q.id)));
       battle.qIndex = 0;
       alert(`🔥 觸發【錯題復仇戰】！將剛才答錯的 ${battle.revengeQueue.length} 題再戰一次，全對即可補滿星等！`);
       renderCurrentQuestion();
@@ -865,15 +873,42 @@
     };
   }
 
+  let modalReturnFocus = null;
+
   function openModal(title, htmlContent) {
+    const backdrop = document.getElementById("modal-backdrop");
+    if (!backdrop.classList.contains("open")) modalReturnFocus = document.activeElement;
     document.getElementById("modal-title").textContent = title;
     document.getElementById("modal-body").innerHTML = htmlContent;
-    document.getElementById("modal-backdrop").classList.add("open");
+    backdrop.classList.add("open");
+    document.getElementById("btn-modal-close").focus();
   }
 
   function closeModal() {
     document.getElementById("modal-backdrop").classList.remove("open");
+    if (modalReturnFocus && modalReturnFocus.isConnected) modalReturnFocus.focus();
+    modalReturnFocus = null;
   }
+
+  document.addEventListener("keydown", event => {
+    const backdrop = document.getElementById("modal-backdrop");
+    if (!backdrop.classList.contains("open")) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeModal();
+    } else if (event.key === "Tab") {
+      const controls = Array.from(backdrop.querySelectorAll("button:not(:disabled), a[href], input:not(:disabled), [tabindex='0']"));
+      if (!controls.length) return;
+      const first = controls[0], last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
 
   function openLoadoutModal() {
     let html = `<h4 class="serif" style="margin:0 0 8px;color:var(--indigo);">⚡ 選擇出戰奧義（過關解鎖）</h4>`;
