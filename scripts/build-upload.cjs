@@ -10,7 +10,6 @@ html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, file) => {
     if (start < 0 || end < 0) throw new Error('找不到題庫載入函式');
     code = code.slice(0, start) + `  async function loadQuestionBank() {
     ALL_QUESTIONS = window.FALLBACK_QUESTION_BANK.questions;
-    document.getElementById("bank-count-label").textContent = ALL_QUESTIONS.length;
   }
 
 ` + code.slice(end);
