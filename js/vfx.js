@@ -58,54 +58,78 @@ window.VFX_ENGINE = (function() {
     }
   }
 
+  const attacks = new WeakMap();
+  const motionPreference = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Keep the backing canvas stable between frames and cap pixel density on phones.
+  function fitCanvas(canvas, ctx) {
+    const w = canvas.offsetWidth || 360;
+    const h = canvas.offsetHeight || 260;
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+    const pw = Math.round(w * ratio), ph = Math.round(h * ratio);
+    if (canvas.width !== pw || canvas.height !== ph) {
+      canvas.width = pw;
+      canvas.height = ph;
+    }
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    return { w, h };
+  }
+
   function startAmbientBg(canvas) {
     if (!canvas) return;
     stopAmbientBg();
     const ctx = canvas.getContext("2d");
-    let t = 0;
-    function loop() {
-      const w = canvas.width = canvas.offsetWidth || 480;
-      const h = canvas.height = canvas.offsetHeight || 228;
+    let start;
+    function draw(time) {
+      if (start === undefined) start = time || 0;
+      const t = ((time || 0) - start) / 1000;
+      const { w, h } = fitCanvas(canvas, ctx);
       ctx.clearRect(0, 0, w, h);
-
-      // Subtle Ukiyo-e rotating compass rings
-      ctx.save();
-      ctx.translate(w / 2, h * 0.45);
-      ctx.rotate(t * 0.004);
-      ctx.strokeStyle = "rgba(241, 207, 122, 0.14)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, 74, 0, Math.PI * 2);
-      ctx.stroke();
-      for (let i = 0; i < 8; i++) {
-        const a = (i * Math.PI) / 4;
+      // Slow carved wave bands with a curled crest and fine foam lines.
+      for (let layer = 0; layer < 3; layer++) {
+        const y = h * (0.68 + layer * 0.105);
+        const drift = Math.sin(t * 0.32 + layer * 1.7) * (7 + layer * 3);
+        ctx.save();
+        ctx.translate(drift, 0);
         ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * 60, Math.sin(a) * 60);
-        ctx.lineTo(Math.cos(a) * 82, Math.sin(a) * 82);
+        ctx.moveTo(-28, h + 4);
+        ctx.lineTo(-28, y + 12);
+        for (let x = -28; x < w + 40; x += 76) {
+          ctx.bezierCurveTo(x + 20, y + 18, x + 33, y - 22, x + 48, y - 14);
+          ctx.bezierCurveTo(x + 63, y - 7, x + 51, y + 1, x + 46, y - 4);
+          ctx.bezierCurveTo(x + 55, y + 4, x + 63, y + 14, x + 76, y + 12);
+        }
+        ctx.lineTo(w + 110, h + 4);
+        ctx.closePath();
+        ctx.fillStyle = ["rgba(32,75,105,.30)", "rgba(37,88,119,.36)", "rgba(44,101,132,.42)"][layer];
+        ctx.fill();
+        ctx.strokeStyle = "rgba(185,218,219," + (0.18 + layer * 0.04) + ")";
+        ctx.lineWidth = 1.25;
         ctx.stroke();
+        for (let x = -15; x < w + 35; x += 76) {
+          ctx.beginPath();
+          ctx.moveTo(x, y + 17);
+          ctx.quadraticCurveTo(x + 21, y + 19, x + 35, y + 1);
+          ctx.quadraticCurveTo(x + 43, y - 8, x + 49, y - 5);
+          ctx.stroke();
+        }
+        ctx.restore();
       }
-      ctx.restore();
-
-      // Hokusai wave ribbons at bottom
-      ctx.fillStyle = "rgba(56, 189, 248, 0.12)";
-      ctx.beginPath();
-      ctx.moveTo(0, h);
-      for (let x = 0; x <= w; x += 20) {
-        const y = h - 22 + Math.sin(x * 0.03 + t * 0.04) * 8;
-        ctx.lineTo(x, y);
+      for (let i = 0; i < 20; i++) {
+        const x = ((i * 73.7 + t * (3 + i % 4)) % (w + 16)) - 8;
+        const y = ((i * 41.3 + t * (2 + i % 3)) % h);
+        ctx.fillStyle = i % 3 ? "rgba(224,194,121,.32)" : "rgba(11,18,29,.35)";
+        ctx.beginPath();
+        ctx.ellipse(x, y, 1.2 + i % 2, .8 + i % 3 * .3, -.6, 0, Math.PI * 2);
+        ctx.fill();
       }
-      ctx.lineTo(w, h);
-      ctx.closePath();
-      ctx.fill();
-
-      t++;
-      bgAnimId = requestAnimationFrame(loop);
+      if (!motionPreference()) bgAnimId = requestAnimationFrame(draw);
     }
-    loop();
+    draw(performance.now());
   }
 
   function stopAmbientBg() {
-    if (bgAnimId) {
+    if (bgAnimId !== null) {
       cancelAnimationFrame(bgAnimId);
       bgAnimId = null;
     }
@@ -113,86 +137,68 @@ window.VFX_ENGINE = (function() {
 
   function playAttackVFX(canvas, style, color) {
     if (!canvas) return;
+    const previous = attacks.get(canvas);
+    if (previous) cancelAnimationFrame(previous);
     const ctx = canvas.getContext("2d");
-    const w = canvas.width = canvas.offsetWidth || 480;
-    const h = canvas.height = canvas.offsetHeight || 228;
-    const mainColor = color || "#f1cf7a";
-    let frame = 0;
-    const maxFrames = 26;
-
-    const particles = [];
-    for (let i = 0; i < 24; i++) {
-      const ang = Math.random() * Math.PI * 2;
-      const spd = 2.5 + Math.random() * 6;
-      particles.push({
-        x: w / 2, y: h * 0.45,
-        vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd,
-        r: 2 + Math.random() * 4
-      });
-    }
-
-    function step() {
+    const main = color || "#c89b3c";
+    const reduced = motionPreference();
+    const particles = Array.from({length: 28}, (_, i) => {
+      const angle = i * 2.39996;
+      const speed = 0.45 + (i % 7) * .12;
+      return { x: Math.cos(angle) * speed, y: Math.sin(angle) * speed, size: 1 + i % 4 };
+    });
+    let start;
+    function step(time) {
+      if (start === undefined) start = time || 0;
+      const p = reduced ? 1 : Math.min(1, ((time || 0) - start) / 420);
+      const { w, h } = fitCanvas(canvas, ctx);
       ctx.clearRect(0, 0, w, h);
-      const p = frame / maxFrames;
-      const alpha = Math.max(0, 1 - p);
-
-      // Diagonal ink/energy slash
+      if (p >= 1) {
+        attacks.delete(canvas);
+        return;
+      }
       ctx.save();
+      // A single soft flash, followed by tapered dry-brush strokes.
+      if (p < .22) {
+        ctx.fillStyle = "rgba(255,239,192," + (.19 * (1 - p / .22)) + ")";
+        ctx.fillRect(0, 0, w, h);
+      }
+      const alpha = 1 - p;
       ctx.globalAlpha = alpha;
-      ctx.strokeStyle = "#ffffff";
-      ctx.shadowColor = mainColor;
-      ctx.shadowBlur = 18;
-      ctx.lineWidth = 10 * (1 - p * 0.5);
-      ctx.beginPath();
-      ctx.moveTo(w * 0.2, h * 0.8);
-      ctx.lineTo(w * 0.8, h * 0.15);
-      ctx.stroke();
-
-      if (style === "dual" || style === "grand" || style === "holy") {
-        ctx.strokeStyle = mainColor;
+      function slash(reverse, offset, width, fill) {
+        const x1 = reverse ? w * .84 : w * .13;
+        const x2 = reverse ? w * .16 : w * .87;
+        const y1 = h * .77 + offset, y2 = h * .17 + offset;
+        ctx.fillStyle = fill;
         ctx.beginPath();
-        ctx.moveTo(w * 0.8, h * 0.8);
-        ctx.lineTo(w * 0.2, h * 0.15);
-        ctx.stroke();
-      }
-      if (style === "lightning") {
-        ctx.strokeStyle = "#e9d5ff";
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(w * 0.5, 0);
-        ctx.lineTo(w * 0.45, h * 0.3);
-        ctx.lineTo(w * 0.55, h * 0.48);
-        ctx.lineTo(w * 0.48, h * 0.82);
-        ctx.stroke();
-      }
-      if (style === "wave") {
-        ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 7;
-        ctx.beginPath();
-        ctx.arc(w / 2, h * 0.5, 20 + p * 110, Math.PI, 0);
-        ctx.stroke();
-      }
-
-      // Particles
-      ctx.fillStyle = mainColor;
-      particles.forEach(pt => {
-        pt.x += pt.vx;
-        pt.y += pt.vy;
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, pt.r * alpha, 0, Math.PI * 2);
+        ctx.moveTo(x1, y1);
+        ctx.quadraticCurveTo((x1+x2)/2, (y1+y2)/2 - width * 2, x2, y2);
+        ctx.quadraticCurveTo((x1+x2)/2, (y1+y2)/2 + width, x1, y1);
         ctx.fill();
-      });
-      ctx.restore();
-
-      frame++;
-      if (frame <= maxFrames) {
-        requestAnimationFrame(step);
-      } else {
-        ctx.clearRect(0, 0, w, h);
       }
+      slash(false, 0, 13 * (1 - p * .55), main);
+      slash(false, -2, 5, "#fff4d5");
+      for (let i = 0; i < 5; i++) slash(false, (i - 2) * 4.2, 1.1, i % 2 ? "#f5e6bd" : main);
+      if (["dual", "grand", "holy"].includes(style)) slash(true, 0, 8, main);
+      if (style === "wave" || style === "lightning") {
+        ctx.strokeStyle = style === "wave" ? "#9ad9e2" : "#f5db9b";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(w * .5, h * .47, 12 + p * Math.min(w, h) * .65, Math.PI, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = main;
+      for (const particle of particles) {
+        const x = w * .5 + particle.x * w * p * .45;
+        const y = h * .45 + particle.y * h * p * .45 + p * p * 12;
+        ctx.beginPath();
+        ctx.ellipse(x, y, particle.size * alpha * 1.8, particle.size * alpha * .65, -.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      attacks.set(canvas, requestAnimationFrame(step));
     }
-    step();
+    step(performance.now());
   }
 
   function setMuted(val) { muted = !!val; }
