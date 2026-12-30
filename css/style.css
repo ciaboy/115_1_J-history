@@ -477,6 +477,10 @@ canvas.pixel-canvas {
 }
 
 .stage-card {
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -487,6 +491,15 @@ canvas.pixel-canvas {
   margin-bottom: 10px;
   cursor: pointer;
   box-shadow: 3px 3px 0 rgba(58, 50, 38, 0.16);
+}
+
+.stage-desc {
+  display: block;
+}
+
+button:focus-visible, input:focus-visible {
+  outline: 3px solid var(--indigo-light);
+  outline-offset: 3px;
 }
 
 .stage-card.locked {
@@ -1085,11 +1098,30 @@ canvas.pixel-canvas {
   width: 100%;
   max-width: 500px;
   max-height: 86vh;
+  max-height: 86dvh;
   overflow-y: auto;
   background: var(--paper-bg);
   border: 3px solid var(--border-ink);
   border-radius: 10px;
   padding: 16px;
+}
+
+@media (max-width: 380px) {
+  .screen { padding: 12px 10px 20px; }
+  .stage-card { gap: 8px; padding: 9px 8px; }
+  .stage-badge { width: 38px; height: 38px; }
+  .modal-backdrop { padding: 8px; }
+  .modal-box { padding: 12px; }
+  .codex-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 .modal-head {
