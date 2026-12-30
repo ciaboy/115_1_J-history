@@ -1,0 +1,10 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+require('../scripts/build-upload.cjs');
+const html = fs.readFileSync('release-upload/index.html', 'utf8');
+assert(!/<script src=/.test(html));
+const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+assert.equal(scripts.length, 6);
+for (const script of scripts) new vm.Script(script[1]);
+console.log('單檔上傳版本的 6 個腳本語法通過。');
