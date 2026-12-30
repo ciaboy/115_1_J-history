@@ -21,3 +21,11 @@
 
 ## 日後如何更新題庫？
 直接編輯 `data/questions.json`（並提交至 GitHub），Cloudflare Pages 會於 30 秒內自動重新部署更新。
+
+## 正式網址與維護
+
+正式網址為 https://historygame.ciaboy.workers.dev/ ，Cloudflare Worker 名稱固定為 `historygame`。
+
+修改後執行 `npm test`，修正失敗項目後重新測試。使用 `npm run build` 建置靜態資源。透過 PR 推送至 `main` 後，核對 Cloudflare 部署狀態及正式網址。
+
+如需透過 Cloudflare 後台上傳，執行 `npm run build:upload`，上傳 `release-upload/index.html` 至 `historygame`。此單檔版本內含樣式、程式與題庫。

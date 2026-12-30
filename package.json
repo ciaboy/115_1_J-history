@@ -2,7 +2,8 @@
   "name": "formosa-history-game",
   "private": true,
   "scripts": {
-    "test": "node tests/check-project.cjs && node tests/question-shuffle.cjs && node tests/battle-flow.cjs",
-    "build": "node scripts/build.cjs"
+    "test": "node tests/check-project.cjs && node tests/question-shuffle.cjs && node tests/battle-flow.cjs && node tests/upload-build.cjs",
+    "build": "node scripts/build.cjs",
+    "build:upload": "node scripts/build-upload.cjs"
   }
 }
