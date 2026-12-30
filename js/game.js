@@ -43,8 +43,6 @@
         ALL_QUESTIONS = [];
       }
     }
-    const countEl = document.getElementById("bank-count-label");
-    if (countEl) countEl.textContent = ALL_QUESTIONS.length;
   }
 
   function loadSave() {
@@ -172,7 +170,6 @@
 
     const roleObj = AVA.ROLES.find(r => r.id === save.avatar.role) || AVA.ROLES[0];
     document.getElementById("setup-role-name").textContent = roleObj.name + (save.avatar.gender === "female" ? "（女）" : "（男）");
-    document.getElementById("setup-role-desc").textContent = roleObj.desc;
 
     // Update gender active state
     document.getElementById("btn-gender-male").classList.toggle("active", save.avatar.gender === "male");
@@ -992,6 +989,7 @@
   // ==================== BOOTSTRAP ====================
   window.addEventListener("DOMContentLoaded", async () => {
     loadSave();
+    document.getElementById("course-subtitle").textContent = CFG.COURSE_CHAPTERS.join(" × ");
     await loadQuestionBank();
     initSetupUI();
     bindBattleControls();

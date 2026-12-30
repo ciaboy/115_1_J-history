@@ -14,6 +14,10 @@ const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
 assert.equal(new Set(ids).size, ids.length, 'HTML 有重複 ID');
 const context = { window: {} };
 vm.runInNewContext(fs.readFileSync('js/data_config.js', 'utf8'), context);
+assert(context.window.GAME_CONFIG.COURSE_CHAPTERS.length > 0);
+assert(html.includes('id="course-subtitle"'));
+assert(html.includes('國中歷史．臺灣史壹之卷'));
+assert(!html.includes('id="setup-role-desc"'));
 const bank = JSON.parse(fs.readFileSync('data/questions.json', 'utf8')).questions;
 assert.equal(new Set(bank.map(q => q.id)).size, bank.length, '題目 ID 重複');
 for (const q of bank) {
