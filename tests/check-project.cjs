@@ -23,6 +23,13 @@ for (const id of ['inp-cls', 'inp-seat']) {
   assert(input && input.includes('placeholder=') && !/\bvalue=/.test(input), id);
 }
 assert(html.includes('placeholder="例如101班"'));
+const game = fs.readFileSync('js/game.js', 'utf8');
+const fieldHelper = game.slice(game.indexOf('  function setupFieldValue'), game.indexOf('  function initSetupUI'));
+const setupFieldValue = vm.runInNewContext(fieldHelper + '\nsetupFieldValue;');
+assert.equal(setupFieldValue('701班', '701班', false), '');
+assert.equal(setupFieldValue('01號', '01號', false), '');
+assert.equal(setupFieldValue('101班', '701班', false), '101班');
+assert.equal(setupFieldValue('01號', '01號', true), '01號');
 const bank = JSON.parse(fs.readFileSync('data/questions.json', 'utf8')).questions;
 assert.equal(new Set(bank.map(q => q.id)).size, bank.length, '題目 ID 重複');
 for (const q of bank) {

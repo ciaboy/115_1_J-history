@@ -70,9 +70,14 @@
   }
 
   // ==================== SETUP / AVATAR CREATOR (ZERO FLASH) ====================
+  function setupFieldValue(value, legacyDefault, confirmed) {
+    // Older saves did not distinguish typed values from automatic defaults.
+    return !confirmed && value === legacyDefault ? "" : (value || "");
+  }
+
   function initSetupUI() {
-    document.getElementById("inp-cls").value = save.profile.cls || "";
-    document.getElementById("inp-seat").value = save.profile.seat || "";
+    document.getElementById("inp-cls").value = setupFieldValue(save.profile.cls, "701班", save.profile.fieldsConfirmed);
+    document.getElementById("inp-seat").value = setupFieldValue(save.profile.seat, "01號", save.profile.fieldsConfirmed);
     document.getElementById("inp-name").value = save.profile.name || "";
 
     // Build Role Chips once
@@ -153,6 +158,7 @@
     document.getElementById("btn-setup-confirm").onclick = () => {
       save.profile.cls = document.getElementById("inp-cls").value.trim();
       save.profile.seat = document.getElementById("inp-seat").value.trim();
+      save.profile.fieldsConfirmed = true;
       save.profile.name = document.getElementById("inp-name").value.trim() || "時空旅人";
       save.registered = true;
       writeSave();
