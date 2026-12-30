@@ -1,0 +1,7 @@
+{
+  "name": "formosa-history-game",
+  "private": true,
+  "scripts": {
+    "test": "node tests/check-project.cjs && node tests/question-shuffle.cjs && node tests/battle-flow.cjs"
+  }
+}
